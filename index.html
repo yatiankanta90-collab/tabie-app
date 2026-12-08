@@ -12,7 +12,7 @@
 :root{--bg:#f8e9ed;--bg2:#f2dce4;--paper:#fffaf8;--ink:#40343a;--muted:#887b82;--line:#eadde1;--accent:#bd718d;--deep:#75485c;--shadow:0 9px 28px #58374612}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}main{max-width:960px;margin:auto;padding:calc(14px + env(safe-area-inset-top)) 15px calc(90px + env(safe-area-inset-bottom))}
 header{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}.brand{display:flex;align-items:center;gap:10px}.brand img{width:43px;height:43px;border-radius:13px}.logo{font:700 23px Georgia,serif;letter-spacing:2px}.logo small{display:block;font:10px sans-serif;color:var(--muted);letter-spacing:1px;margin-top:3px}
-.hero{border-radius:24px;padding:24px;background:var(--hero,linear-gradient(135deg,#fffaf0,#f3dce5));background-position:center;background-size:cover;background-repeat:no-repeat;border:1px solid #ffffffc9;box-shadow:var(--shadow);min-height:175px;text-shadow:0 1px 10px #fff9}.eyebrow{font-size:10px;letter-spacing:2px;color:var(--deep);font-weight:800}.hero h1{font:30px/1.3 Georgia,serif;margin:12px 0 6px}.hero p{font-size:12px;color:#685962;margin:0}.heroStats{display:flex;gap:26px;margin-top:19px}.heroStats small{display:block;color:var(--muted);font-size:10px}.heroStats b{font-size:20px}
+.hero{border-radius:24px;padding:24px;background-image:linear-gradient(110deg,rgba(255,250,248,.68),rgba(255,250,248,.22)),var(--hero,linear-gradient(135deg,#fffaf0,#f3dce5));background-position:center;background-size:cover;background-repeat:no-repeat;border:1px solid #ffffffc9;box-shadow:var(--shadow);min-height:175px;text-shadow:0 1px 10px #fff9}.eyebrow{font-size:10px;letter-spacing:2px;color:var(--deep);font-weight:800}.hero h1{font:30px/1.3 Georgia,serif;margin:12px 0 6px}.hero p{font-size:12px;color:#685962;margin:0}.heroStats{display:flex;gap:26px;margin-top:19px}.heroStats small{display:block;color:var(--muted);font-size:10px}.heroStats b{font-size:20px}
 nav{display:flex;gap:5px;flex-wrap:wrap;overflow:visible;position:sticky;top:4px;z-index:5;background:#fffaf0;padding:6px;border-radius:16px;margin:13px 0 19px;box-shadow:var(--shadow)}nav button{flex:1 1 68px;min-width:0;border:0;border-radius:11px;padding:8px 4px;background:none;color:var(--muted);font-size:10px;white-space:nowrap}nav button span{display:block;font-size:17px;margin-bottom:2px}nav button.active{background:var(--deep);color:white}
 .panel{display:none}.panel.active{display:block}.head{display:flex;justify-content:space-between;align-items:center;margin:18px 2px 9px}.head h2{font-size:17px;margin:0}.hint{font-size:10px;color:var(--muted)}
 .card{background:var(--paper);border:1px solid #fff;border-radius:18px;padding:15px;margin:9px 0;box-shadow:var(--shadow);min-width:0}.card h3{font-size:14px;margin:0 0 10px}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stat{background:#fffaf8;border:1px solid #f0e3e8;border-radius:14px;padding:12px;min-width:0}.stat small{font-size:10px;color:var(--muted)}.stat b{display:block;font-size:20px;margin-top:5px;overflow-wrap:anywhere}
@@ -87,7 +87,56 @@ async function backgroundAdd(e){let f=e.target.files[0];if(f){try{d.settings.bac
 function useAutoBackground(){d.settings.backgroundMode='auto';$('backgroundMode').value='auto';$('backgroundFile').value='';applyBackground();persist();syncAutoBackground(true)}
 function clearBackground(){useAutoBackground()}
 async function refreshAutoBackground(){d.settings.backgroundMode='auto';$('backgroundMode').value='auto';d.settings.autoBackgroundUrl='';d.settings.autoBackgroundPlace='';applyBackground();persist();await syncAutoBackground(true)}
-async function syncAutoBackground(force=false){if(d.settings.backgroundMode!=='auto')return;let place=current()?.place?.trim();if(!place){applyBackground();return}if(!force&&d.settings.autoBackgroundUrl&&d.settings.autoBackgroundPlace===place){applyBackground();return}let status=$('backgroundStatus');if(status)status.textContent=place+'の絶景を探しています…';try{const terms='landscape scenic nature panorama vista';const queries=[place+' '+terms,place+' 絶景 風景 自然'];let candidates=[];for(const q of queries){const api='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(q)+'&gsrnamespace=6&gsrlimit=30&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=1800&format=json&origin=*';const res=await fetch(api);if(!res.ok)continue;const json=await res.json();const pages=Object.values(json.query?.pages||{});candidates.push(...pages.map(x=>({title:x.title||'',url:x.imageinfo?.[0]?.thumburl||x.imageinfo?.[0]?.url||''})));if(candidates.length>=8)break}const scenic=/landscape|scenic|panorama|vista|nature|mountain|mountains|waterfall|lake|coast|beach|絶景|風景|自然|山|滝|湖|海岸|渓谷|国立公園|夜景/i;const unwanted=/portrait|selfie|people|person|street|shop|interior|logo|map|diagram|人物|店内|店舗|地図|ロゴ/i;const placeWords=place.toLowerCase().split(/[\s,、]+/).filter(x=>x.length>1);let filtered=candidates.filter(x=>x.url&&/^https:\/\//.test(x.url)&&scenic.test(x.title)&&!unwanted.test(x.title));filtered.sort((a,b)=>{const score=x=>(placeWords.some(w=>x.title.toLowerCase().includes(w))?4:0)+(scenic.test(x.title)?2:0);return score(b)-score(a)});if(!filtered.length)throw Error('no verified scenic image');const chosen=filtered[0];d.settings.autoBackgroundUrl=chosen.url;d.settings.autoBackgroundPlace=place;applyBackground();await persist()}catch(err){if(status)status.textContent='この行き先の絶景写真を取得できませんでした。通信を確認するか、写真を手動で選んでね。';applyBackground()}}
+let backgroundSearchToken=0;
+async function syncAutoBackground(force=false){
+ if(d.settings.backgroundMode!=='auto')return;
+ const place=current()?.place?.trim();
+ if(!place){d.settings.autoBackgroundUrl='';d.settings.autoBackgroundPlace='';applyBackground();return}
+ if(!force&&d.settings.autoBackgroundUrl&&d.settings.autoBackgroundPlace===place){applyBackground();return}
+ const token=++backgroundSearchToken;
+ const status=$('backgroundStatus');
+ if(status)status.textContent=place+'の絶景写真を探しています…';
+ // Avoid showing a previous destination's photo while the new one is loading.
+ d.settings.autoBackgroundUrl='';d.settings.autoBackgroundPlace='';applyBackground();
+ const queries=[place+' 絶景',place+' 風景',place+' landscape',place+' scenic view',place+' panorama'];
+ const unwanted=/portrait|selfie|people|person|street|shop|interior|logo|map|diagram|人物|店内|店舗|地図|ロゴ/i;
+ const scenic=/landscape|scenic|panorama|vista|nature|mountain|mountains|waterfall|lake|coast|beach|view|national park|絶景|風景|自然|山|滝|湖|海岸|渓谷|国立公園|夜景/i;
+ const placeWords=place.toLowerCase().split(/[\s,、・]+/).filter(x=>x.length>1);
+ const candidates=[]; const seen=new Set();
+ try{
+  for(const q of queries){
+   const api='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(q)+'&gsrnamespace=6&gsrlimit=30&prop=imageinfo&iiprop=url&iiurlwidth=1800&format=json&origin=*';
+   const res=await fetch(api,{mode:'cors'}); if(!res.ok)continue;
+   const json=await res.json();
+   for(const page of Object.values(json.query?.pages||{})){
+    const title=page.title||'', info=page.imageinfo?.[0]||{}, url=info.thumburl||info.url||'';
+    if(!url||!/^https:\/\//.test(url)||unwanted.test(title)||seen.has(url))continue;
+    seen.add(url);
+    const lower=title.toLowerCase();
+    const placeMatch=placeWords.some(w=>lower.includes(w));
+    const scenicMatch=scenic.test(title);
+    candidates.push({title,url,score:(placeMatch?8:0)+(scenicMatch?4:0)+(q.includes('絶景')||q.includes('landscape')?1:0)});
+   }
+   if(candidates.some(x=>x.score>=12))break;
+  }
+  candidates.sort((a,b)=>b.score-a.score);
+  // Test candidate URLs before applying them; a broken Commons thumbnail must not silently leave stale state.
+  for(const item of candidates){
+   if(token!==backgroundSearchToken)return;
+   const loaded=await new Promise(resolve=>{const img=new Image();img.onload=()=>resolve(true);img.onerror=()=>resolve(false);img.referrerPolicy='no-referrer';img.src=item.url});
+   if(!loaded)continue;
+   if(token!==backgroundSearchToken)return;
+   d.settings.autoBackgroundUrl=item.url;d.settings.autoBackgroundPlace=place;applyBackground();await persist();
+   if(status)status.textContent=place+'の絶景写真を背景に設定しました。';
+   return;
+  }
+  throw Error('no loadable scenic image');
+ }catch(err){
+  if(token!==backgroundSearchToken)return;
+  d.settings.autoBackgroundUrl='';d.settings.autoBackgroundPlace='';applyBackground();
+  if(status)status.textContent=place+'の絶景写真を取得できませんでした。通信を確認するか、写真を手動で選んでね。';
+ }
+}
 function backup(){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.href=u;a.download='TABIE-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(u)}
 function restore(){let f=$('restoreFile').files[0];if(!f)return alert('バックアップを選んでね');let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.trips))throw 0;if(!confirm('現在のデータをバックアップ内容に置き換えますか？'))return;d=x;d.settings=d.settings||{theme:'auto',background:''};d.settings.backgroundMode=d.settings.backgroundMode|| (d.settings.background?'manual':'auto');d.settings.autoBackgroundUrl=d.settings.autoBackgroundUrl||'';d.settings.autoBackgroundPlace=d.settings.autoBackgroundPlace||'';d.cache=d.cache||{};persist();theme();$('backgroundMode').value=d.settings.backgroundMode;applyBackground();alert('復元しました')}catch(e){alert('バックアップを読み込めませんでした')}};r.readAsText(f)}
 function quickSearch(p){$('searchPlace').value=p;tab('discover');searchPlaces()}

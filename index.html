@@ -12,7 +12,7 @@
 :root{--bg:#f8e9ed;--bg2:#f2dce4;--paper:#fffaf8;--ink:#40343a;--muted:#887b82;--line:#eadde1;--accent:#bd718d;--deep:#75485c;--shadow:0 9px 28px #58374612}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}main{max-width:960px;margin:auto;padding:calc(14px + env(safe-area-inset-top)) 15px calc(90px + env(safe-area-inset-bottom))}
 header{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}.brand{display:flex;align-items:center;gap:10px}.brand img{width:43px;height:43px;border-radius:13px}.logo{font:700 23px Georgia,serif;letter-spacing:2px}.logo small{display:block;font:10px sans-serif;color:var(--muted);letter-spacing:1px;margin-top:3px}
-.hero{border-radius:24px;padding:24px;background-image:linear-gradient(110deg,rgba(255,250,248,.68),rgba(255,250,248,.22)),var(--hero,linear-gradient(135deg,#fffaf0,#f3dce5));background-position:center;background-size:cover;background-repeat:no-repeat;border:1px solid #ffffffc9;box-shadow:var(--shadow);min-height:175px;text-shadow:0 1px 10px #fff9}.eyebrow{font-size:10px;letter-spacing:2px;color:var(--deep);font-weight:800}.hero h1{font:30px/1.3 Georgia,serif;margin:12px 0 6px}.hero p{font-size:12px;color:#685962;margin:0}.heroStats{display:flex;gap:26px;margin-top:19px}.heroStats small{display:block;color:var(--muted);font-size:10px}.heroStats b{font-size:20px}
+.hero{border-radius:24px;padding:24px;background-image:linear-gradient(110deg,rgba(255,250,248,.18),rgba(255,250,248,.05)),var(--hero,linear-gradient(135deg,#fffaf0,#f3dce5));background-position:center;background-size:cover;background-repeat:no-repeat;border:1px solid #ffffffc9;box-shadow:var(--shadow);min-height:175px;text-shadow:0 1px 10px #fff9}.eyebrow{font-size:10px;letter-spacing:2px;color:var(--deep);font-weight:800}.hero h1{font:30px/1.3 Georgia,serif;margin:12px 0 6px}.hero p{font-size:12px;color:#685962;margin:0}.heroStats{display:flex;gap:26px;margin-top:19px}.heroStats small{display:block;color:var(--muted);font-size:10px}.heroStats b{font-size:20px}
 nav{display:flex;gap:5px;flex-wrap:wrap;overflow:visible;position:sticky;top:4px;z-index:5;background:#fffaf0;padding:6px;border-radius:16px;margin:13px 0 19px;box-shadow:var(--shadow)}nav button{flex:1 1 68px;min-width:0;border:0;border-radius:11px;padding:8px 4px;background:none;color:var(--muted);font-size:10px;white-space:nowrap}nav button span{display:block;font-size:17px;margin-bottom:2px}nav button.active{background:var(--deep);color:white}
 .panel{display:none}.panel.active{display:block}.head{display:flex;justify-content:space-between;align-items:center;margin:18px 2px 9px}.head h2{font-size:17px;margin:0}.hint{font-size:10px;color:var(--muted)}
 .card{background:var(--paper);border:1px solid #fff;border-radius:18px;padding:15px;margin:9px 0;box-shadow:var(--shadow);min-width:0}.card h3{font-size:14px;margin:0 0 10px}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stat{background:#fffaf8;border:1px solid #f0e3e8;border-radius:14px;padding:12px;min-width:0}.stat small{font-size:10px;color:var(--muted)}.stat b{display:block;font-size:20px;margin-top:5px;overflow-wrap:anywhere}
@@ -58,11 +58,11 @@ async function init(){try{let db=await dbopen();d=await new Promise(ok=>{let r=d
 function current(id){return d.trips.find(t=>t.id===(id||d.active))||d.trips[0]||null}
 function balance(t){return Math.max(0,(+t.saved||0)+t.history.filter(x=>x.type==='save').reduce((a,x)=>a+x.amount,0)-t.history.filter(x=>x.type==='spend').reduce((a,x)=>a+x.amount,0))}
 function tab(id){document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));scrollTo({top:0,behavior:'smooth'});render()}
-function addTrip(){let name=$('tripName').value.trim(),place=$('tripPlace').value.trim();if(!name||!place)return alert('旅行の名前と行き先を入力してね');let t={id:String(Date.now()),name,place,date:$('tripDate').value,end:$('tripEnd').value,budget:+$('tripBudget').value||0,saved:0,plans:[],checks:['財布','スマートフォン','充電器','着替え','チケット・予約確認'],checked:[],history:[],photos:[],notes:''};d.trips.push(t);d.active=t.id;['tripName','tripPlace','tripDate','tripEnd','tripBudget'].forEach(x=>$(x).value='');theme();persist();if(d.settings.backgroundMode==='auto')syncAutoBackground(false);tab('home')}
+function addTrip(){let name=$('tripName').value.trim(),place=$('tripPlace').value.trim();if(!name||!place)return alert('旅行の名前と行き先を入力してね');let t={id:String(Date.now()),name,place,date:$('tripDate').value,end:$('tripEnd').value,budget:+$('tripBudget').value||0,saved:0,plans:[],checks:['財布','スマートフォン','充電器','着替え','チケット・予約確認'],checked:[],history:[],photos:[],notes:''};d.trips.push(t);d.active=t.id;['tripName','tripPlace','tripDate','tripEnd','tripBudget'].forEach(x=>$(x).value='');theme();persist();if(d.settings.backgroundMode==='auto')syncAutoBackground(true);tab('home')}
 function deleteTrip(id){if(!confirm('この旅行を削除しますか？'))return;d.trips=d.trips.filter(t=>t.id!==id);if(d.active===id)d.active=d.trips[0]?.id||null;persist()}
 function renderSelects(){for(let id of ['planTrip','moneyTrip','packingTrip','memoryTrip']){let s=$(id),old=s.value||d.active;s.innerHTML=d.trips.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}（${esc(t.place)}）</option>`).join('');if(d.trips.some(t=>t.id===old))s.value=old;else if(d.active)s.value=d.active;s.disabled=!d.trips.length}}
 function render(){renderSelects();let total=d.trips.length,saved=d.trips.reduce((a,t)=>a+balance(t),0),budget=d.trips.reduce((a,t)=>a+t.budget,0),all=d.trips.reduce((a,t)=>a+t.checks.length,0),done=d.trips.reduce((a,t)=>a+t.checked.filter(Boolean).length,0);$('heroBalance').textContent=yen(saved);$('heroTrips').textContent=total+'件';$('sTrips').textContent=total+'件';$('sBudget').textContent=yen(budget);$('sBalance').textContent=yen(saved);$('sPacking').textContent=(all?Math.round(done/all*100):0)+'%';$('tripCount').textContent=total+'件';let n=[...d.trips].filter(t=>t.date).sort((a,b)=>a.date.localeCompare(b.date))[0]||current();$('nextTrip').innerHTML=n?`<div class="item"><div class="thumb">✿</div><div class="grow"><b>${esc(n.name)}</b><small>${esc(n.place)} · ${esc(n.date||'日程未設定')}</small><span class="tag">${yen(n.budget)} 予算</span></div><button class="btn soft small" onclick="setActive('${n.id}')">開く</button></div>`:'<div class="empty">「旅行」から旅を追加しよう。</div>';$('tripList').innerHTML=d.trips.length?d.trips.map(t=>`<div class="card"><div class="item"><div class="thumb">✿</div><div class="grow"><b>${esc(t.name)}</b><small>${esc(t.place)} · ${esc(t.date||'日程未設定')}</small><span class="tag">残高 ${yen(balance(t))}</span></div><button class="btn soft small" onclick="setActive('${t.id}')">開く</button></div><div class="row"><button class="btn outline small" onclick="quickSearch('${esc(t.place)}')">おすすめを見る</button><button class="btn outline small" onclick="deleteTrip('${t.id}')">削除</button></div></div>`).join(''):'<div class="empty">まだ旅行がありません。</div>';renderPlan();renderMoney();renderPacking();renderAlbum();applyBackground()}
-function setActive(id){d.active=id;theme();applyBackground();persist();if(d.settings.backgroundMode==='auto')syncAutoBackground(false);tab('home')}
+function setActive(id){d.active=id;theme();applyBackground();persist();if(d.settings.backgroundMode==='auto')syncAutoBackground(true);tab('home')}
 function addPlan(){let t=current($('planTrip').value),title=$('planTitle').value.trim();if(!t||!title)return alert('旅行と予定を入力してね');t.plans.push({id:String(Date.now()),date:$('planDate').value,time:$('planTime').value,title,memo:$('planMemo').value});t.plans.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));$('planTitle').value='';$('planMemo').value='';persist()}
 function delPlan(id){let t=current($('planTrip').value);if(t){t.plans=t.plans.filter(x=>x.id!==id);persist()}}
 function renderPlan(){let t=current($('planTrip')?.value);$('schedule').innerHTML=t&&t.plans.length?t.plans.map(p=>`<div class="item"><div class="grow"><b>${esc(p.time||'時間未設定')}　${esc(p.title)}</b><small>${esc(p.date||'日付未設定')} ${esc(p.memo||'')}</small></div><button class="btn outline small" onclick="delPlan('${p.id}')">削除</button></div>`).join(''):'<div class="empty">予定はまだありません。</div>';if(t)$('tripNotes').value=t.notes||''}
@@ -90,51 +90,47 @@ async function refreshAutoBackground(){d.settings.backgroundMode='auto';$('backg
 let backgroundSearchToken=0;
 async function syncAutoBackground(force=false){
  if(d.settings.backgroundMode!=='auto')return;
- const place=current()?.place?.trim();
+ const place=String(current()?.place||'').trim();
  if(!place){d.settings.autoBackgroundUrl='';d.settings.autoBackgroundPlace='';applyBackground();return}
  if(!force&&d.settings.autoBackgroundUrl&&d.settings.autoBackgroundPlace===place){applyBackground();return}
- const token=++backgroundSearchToken;
- const status=$('backgroundStatus');
- if(status)status.textContent=place+'の絶景写真を探しています…';
- // Avoid showing a previous destination's photo while the new one is loading.
+ const token=++backgroundSearchToken, status=$('backgroundStatus');
+ if(status)status.textContent=place+'を代表する絶景を探しています…';
  d.settings.autoBackgroundUrl='';d.settings.autoBackgroundPlace='';applyBackground();
- const queries=[place+' 絶景',place+' 風景',place+' landscape',place+' scenic view',place+' panorama'];
- const unwanted=/portrait|selfie|people|person|street|shop|interior|logo|map|diagram|人物|店内|店舗|地図|ロゴ/i;
- const scenic=/landscape|scenic|panorama|vista|nature|mountain|mountains|waterfall|lake|coast|beach|view|national park|絶景|風景|自然|山|滝|湖|海岸|渓谷|国立公園|夜景/i;
+ // Wikimedia Commons free media search. Keep only landscape/scenic imagery, and
+ // prioritize exact destination matches without rejecting Japanese-only titles.
+ const queries=[place+' 絶景 風景',place+' 景勝地 自然景観',place+' landscape scenery',place+' panorama nature'];
+ const scenic=/landscape|scenic|panorama|vista|nature|mountain|mountains|waterfall|lake|coast|beach|valley|national park|sunset|sunrise|絶景|風景|自然|山|滝|湖|海岸|渓谷|国立公園|夕景|朝日|海|山岳|高原|島|渓流|雪景色/i;
+ const reject=/portrait|selfie|people|person|street|shop|interior|logo|map|diagram|人物|店内|店舗|地図|ロゴ|料理|食事|看板|室内/i;
  const placeWords=place.toLowerCase().split(/[\s,、・]+/).filter(x=>x.length>1);
- const candidates=[]; const seen=new Set();
+ const candidates=[],seen=new Set();
  try{
   for(const q of queries){
-   const api='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(q)+'&gsrnamespace=6&gsrlimit=30&prop=imageinfo&iiprop=url&iiurlwidth=1800&format=json&origin=*';
-   const res=await fetch(api,{mode:'cors'}); if(!res.ok)continue;
-   const json=await res.json();
+   if(token!==backgroundSearchToken)return;
+   const api='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(q)+'&gsrnamespace=6&gsrlimit=50&prop=imageinfo&iiprop=url&iiurlwidth=1800&format=json&origin=*';
+   const res=await fetch(api);if(!res.ok)continue;const json=await res.json();
    for(const page of Object.values(json.query?.pages||{})){
-    const title=page.title||'', info=page.imageinfo?.[0]||{}, url=info.thumburl||info.url||'';
-    if(!url||!/^https:\/\//.test(url)||unwanted.test(title)||seen.has(url))continue;
-    seen.add(url);
-    const lower=title.toLowerCase();
-    const placeMatch=placeWords.some(w=>lower.includes(w));
-    const scenicMatch=scenic.test(title);
-    candidates.push({title,url,score:(placeMatch?8:0)+(scenicMatch?4:0)+(q.includes('絶景')||q.includes('landscape')?1:0)});
+    const title=String(page.title||''),info=page.imageinfo?.[0]||{},url=info.thumburl||info.url||'';
+    if(!url||!/^https:\/\//.test(url)||seen.has(url)||reject.test(title)||!scenic.test(title))continue;
+    seen.add(url);const lower=title.toLowerCase();
+    const exact=placeWords.some(w=>lower.includes(w));
+    const queryMatch=q.includes('絶景')||q.includes('landscape');
+    candidates.push({title,url,score:(exact?12:0)+(queryMatch?3:0)+(scenic.test(title)?5:0)});
    }
-   if(candidates.some(x=>x.score>=12))break;
   }
   candidates.sort((a,b)=>b.score-a.score);
-  // Test candidate URLs before applying them; a broken Commons thumbnail must not silently leave stale state.
   for(const item of candidates){
    if(token!==backgroundSearchToken)return;
-   const loaded=await new Promise(resolve=>{const img=new Image();img.onload=()=>resolve(true);img.onerror=()=>resolve(false);img.referrerPolicy='no-referrer';img.src=item.url});
+   const loaded=await new Promise(resolve=>{const img=new Image();img.onload=()=>resolve(img.naturalWidth>600&&img.naturalHeight>250);img.onerror=()=>resolve(false);img.referrerPolicy='no-referrer';img.src=item.url});
    if(!loaded)continue;
    if(token!==backgroundSearchToken)return;
    d.settings.autoBackgroundUrl=item.url;d.settings.autoBackgroundPlace=place;applyBackground();await persist();
-   if(status)status.textContent=place+'の絶景写真を背景に設定しました。';
-   return;
+   if(status)status.textContent=place+'の絶景写真を背景に設定しました。';return;
   }
-  throw Error('no loadable scenic image');
+  throw Error('No scenic image found');
  }catch(err){
   if(token!==backgroundSearchToken)return;
   d.settings.autoBackgroundUrl='';d.settings.autoBackgroundPlace='';applyBackground();
-  if(status)status.textContent=place+'の絶景写真を取得できませんでした。通信を確認するか、写真を手動で選んでね。';
+  if(status)status.textContent=place+'の絶景写真を取得できませんでした。通信を確認してね。';
  }
 }
 function backup(){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.href=u;a.download='TABIE-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(u)}
